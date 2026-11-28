@@ -1,10 +1,48 @@
-# aria-llmops
+# aria-llmops: send every AI task to the cheapest model that can handle it
 
 [![CI](https://github.com/evince55/aria-llmops/actions/workflows/ci.yml/badge.svg)](https://github.com/evince55/aria-llmops/actions/workflows/ci.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![runtime deps: 0](https://img.shields.io/badge/runtime%20deps-0%20(stdlib--only)-success)
 ![tests](https://img.shields.io/badge/tests-731-success)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+## Contents
+
+[Overview](#overview) · [How it came together](#how-it-came-together) · [Try it in three commands](#try-it-in-three-commands-no-models-required) · [The six features](#the-six-features) · [Architecture](#architecture) · [Real numbers](#real-numbers-2026-07-09-rx-7600-xt-16-gb--32-gb-ram-q4-quants) · [Limitations](#limitations-read-before-believing-any-number) · [What I learned](#what-i-learned) · [Next steps](#next-steps)
+
+## Overview
+
+Every time you ask an AI model to do something, it costs money, and most people send every request to the biggest, most expensive model. But a lot of requests are easy: renaming a variable doesn't need the same model as designing a database. **aria-llmops is a traffic controller for AI requests.** It looks at each task, guesses how hard it is, sends it to the cheapest model that can realistically do it (often a free model running on my own GPU), and then checks afterward whether that choice actually worked.
+
+The part I care about most is honesty. It's easy to claim "this saves 80%." This project records every single model call in a ledger, grades the outcomes, and reports where cheap routing *failed*, not just where it saved money.
+
+- **Classify:** a fast keyword check, with a small local model as backup for unclear cases.
+- **Route:** pick the cheapest tier that fits, with spending caps that stop runaway costs.
+- **Run and grade:** execute locally on a 35B model, then score whether the result was good.
+- **Measure:** a live dashboard, a labeled test set, and evals that show accuracy and cost.
+
+It's written in plain Python with **zero runtime dependencies** and 700+ tests. I also used it to reproduce part of an NVIDIA research paper, where a 3.2 GB model I fine-tuned beat a purpose-built 9.5 GB model (0.82 vs 0.62) on a held-out set, at about a third of the memory.
+<!-- EUGENE: add one sentence in your own words on why you built this (e.g. your own AI bills, the business idea, curiosity about local models). -->
+
+![Overview pane of the aria-llmops dashboard](docs/img/pane-overview.png)
+*The dashboard's Overview pane: routing accuracy, cost, and outcome numbers measured from real usage.*
+
+## How it came together
+
+| When (2026) | Milestone |
+|---|---|
+| **Jun 28** | First commits: a parser that turns my Claude Code sessions into a cost ledger, and the first accuracy eval for the router. |
+| **Jul 1 to 4** | Added the local-model classifier, cost re-pricing, and an eval that checks whether cheap routing hurt results. |
+| **Jul 9** | Ran the whole loop live for the first time: route, execute on the local 35B model, grade, evaluate. Built the savings calculator. |
+| **Jul 12** | Batch runner and a balanced 87-task labeled set; dashboard screenshots, MIT license, and CI fixes. |
+| **Jul 14 to 17** | Round one of the NVIDIA reproduction: an early fine-tune of a small model took its score from 0.29 to 0.62. |
+| **Jul 25 to 28** | Round two: a tuned 3.2 GB model beat a 9.5 GB tool-tuned model on 61 held-out tasks; added a budget circuit breaker. |
+| **Aug 6** | Documented the spend guard and cleaned up the repo for public release. |
+
+130+ commits over about six weeks, most of them through pull requests.
+
+## Technical summary
+
 
 
 > ## 📄 [**Read the reproduction write-up →**](docs/REPRODUCTION.md)
@@ -58,8 +96,6 @@ LM Studio, llama.cpp) to upgrade the classifier and enable execution — see
 
 Docs: start at [openwiki/quickstart.md](openwiki/quickstart.md) — an 8-page
 wiki generated from this codebase (and kept honest by fact-checking against it).
-
-![Overview pane — honest scoreboard](docs/img/pane-overview.png)
 
 ![Ledger pane — every routing decision, filterable](docs/img/pane-ledger.png)
 
@@ -276,6 +312,19 @@ of the output.
 - **headroom_fidelity_eval** — historical evidence for a context-compression
   decision; needs the iOS repo + a pinned third-party package (eval-only);
   results committed in `evals/headroom-results.json`.
+
+## What I learned
+
+- **A number without a denominator is marketing.** My first "success rate" came from a judge model that asked "is this a plausible answer?" It said 98%. On a smaller run where I checked by hand whether the output actually worked, the rate was 73%. That gap is now a headline finding, not a footnote.
+- **Two tools that fail on different inputs beat either one alone.** The keyword classifier and the small model each missed different tasks, so the hybrid scored higher than both.
+- **Most of the value was in the failures.** The reproduction write-up documents 25 things that went wrong, including two of my own headline claims that I later overturned with my own data.
+<!-- EUGENE: rewrite these in your own voice; pick the lessons that actually stuck with you. -->
+
+## Next steps
+
+I want to turn this into a service for small teams: automate repetitive AI task streams, route every call to the cheapest tier that works, and report actual savings each month against what was predicted. If you're working on LLM cost or evals and want to compare notes, reach me on [LinkedIn](https://linkedin.com/in/eugenevincent) or at [chai-homelab.com](https://chai-homelab.com/contact). Issues and PRs are welcome.
+
+Thanks for reading!
 
 ## Where this is going
 

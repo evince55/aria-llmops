@@ -1,6 +1,7 @@
 # Aria agent team: design
 
-Date: 2026-12-22. Status: reviewed twice, waiting for the owner's approval. Nothing here is built yet.
+Date: 2026-12-22. Status: approved 2026-12-24. Nothing here is built yet. Build plan:
+`docs/plans/2026-12-24-agent-team.md`.
 
 ## Goal
 
@@ -64,7 +65,7 @@ left its folder, edited the real repo and removed a read-only lock, and Claude C
 documentation says its shell rules are not a security boundary.
 
 When a build or unit test fails, the runner gives the errors to the same developer, who gets up to
-three tries per step. A test that fails and then passes with no code change is
+three tries per step. Each try is a new run, not a continued chat. A test that fails and then passes with no code change is
 unreliable: the runner stops in Needs You and names it, instead of calling it a pass.
 
 ## Files
@@ -74,7 +75,9 @@ tracking:
 
 ```
 team/
-  run.py            the runner: step order, checks, limits
+  run.py            the runner: step order, limits, restarts
+  agent.py          starts one agent and reads its answer
+  aria.py           the only file that knows about Aria: clone, checks, tests, simulator
   tickets.py        the only file that knows about Jira
   team.toml         step order and limits
   conventions.md    Aria's coding rules, given to every agent
@@ -94,7 +97,7 @@ You review one change to Aria. ...
 ```
 
 **To add an agent**, add one file and put its name in `team.toml`. **To replace Jira**, rewrite
-`tickets.py`, which has five functions: get the next ticket, read new comments, move a ticket, add a
+`tickets.py`, which has five functions: list the tickets in Ready, read one, move one, add a
 comment, create a draft.
 
 Each ticket gets a folder on the Mac, outside every repo:
@@ -114,7 +117,7 @@ because this repo is public. The clone is deleted when the ticket is Done; the r
 
 Every agent returns the same short form, which Claude Code checks against a schema:
 
-- **status**: done, needs fixes, or blocked
+- **status**: done or blocked. Only the findings say whether something needs fixing
 - **summary**: a few sentences for the next agent and for the Jira comment
 - **details**: the design, test report or review
 - **findings**: for each problem, the file, what is wrong, whether it blocks, and who should fix it
@@ -324,15 +327,16 @@ and anything involving keys. Stages 2 and 3 get their own designs.
 ## Build order
 
 1. Prove the risky parts: folder limits, no personal settings or memory in agent runs, UI tests in
-   the simulator with sample songs and a fake server, the update test, what cost Claude Code reports when a run is continued, and the
-   Jira token.
+   the simulator with sample songs and a fake server, the update test, what Claude Code reports when a run reaches its
+   cost limit, and the Jira token. The simulator parts worked in a trial on 2026-12-24.
 2. Add the UI test target and its scheme to Aria.
 3. Fix the ledger's price table.
 4. Build the runner and its tests. It sets up its own Python environment, since this Mac has none
    that can run the backend tests.
 5. Write the six agent files.
 6. Run the three planted bugs.
-7. Run ARIA-4 (import fix), then ARIA-5 (saved tracks), which needs the update test.
+7. Run ARIA-4 (import fix), then ARIA-5 (saved tracks), which needs the update test. ARIA-4 must be
+   merged before any other ticket: without its fix, the sample songs vanish when the app starts.
 8. Run one small new ticket through all six agents.
 
 If step 1 shows that something can't work, this design changes before more is built.

@@ -70,10 +70,10 @@ claude auth login
 
 - [ ] **Create the Jira token.** Open https://id.atlassian.com/manage-profile/security/api-tokens and choose **Create API token with scopes**. Name it `aria-agents`, pick an end date (one year at most), choose **Jira**, and tick only `read:jira-work` and `write:jira-work`. Copy the token. It is shown once.
 
-- [ ] **Save it in the Keychain.** Run this, then paste the token when it asks. Never paste it in the chat. When the token expires, make a new one and run the same command.
+- [ ] **Save it in the Keychain.** Run this exactly as it is, then paste the token when it asks. (The Keychain's own prompt cuts off long tokens, so this doesn't use it.) Never paste it in the chat. When the token expires, make a new one and run the same command.
 
 ```bash
-security add-generic-password -U -a aria-agents -s jira-api-token -w
+read -rs "T?Paste the token, then press Return: " && security add-generic-password -U -a aria-agents -s jira-api-token -w "$T"; unset T
 ```
 
 - [ ] **Turn on the emails.** In Jira: your picture, **Personal settings**, **Notifications**, then turn on **You make changes to work items**.

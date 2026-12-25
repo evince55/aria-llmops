@@ -1,0 +1,8 @@
+(version 1)
+; Backend tests run code an agent just wrote. They get no internet, and can write only to the clone.
+(allow default)
+(deny network-outbound (remote ip))
+(allow network-outbound (remote ip "localhost:*"))
+(deny file-write*)
+(allow file-write* (subpath (param "REPO")) (subpath (param "TMP")) (literal "/dev/null"))
+(deny file-read* (subpath (param "SSH")) (literal (param "SETTINGS")))

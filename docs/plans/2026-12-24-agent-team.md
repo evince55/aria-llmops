@@ -1010,7 +1010,7 @@ final class SmokeTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 5: Build it, and check that the existing tests didn't change**
+- [x] **Step 5: Build it, and check that the existing tests didn't change**
 
 ```bash
 xcodebuild build-for-testing -scheme AriaUITests -project Aria.xcodeproj -destination 'platform=iOS Simulator,name=Aria Refactor' CODE_SIGNING_ALLOWED=NO -quiet
@@ -1022,7 +1022,7 @@ xcodebuild test -scheme AriaTests -project Aria.xcodeproj -destination 'platform
 
 Expected: no errors, and the same number of unit tests as on `main`. The UI tests run in Task 5, because they need the fake server.
 
-- [ ] **Step 6: Commit and open the pull request.** Check that the diff has no private address. Say in the pull request that the library test needs PR 91's fix to pass, and that GitHub doesn't run UI tests. The app itself doesn't change, so the owner has nothing to test on a phone.
+- [x] **Step 6: Commit and open the pull request.** Check that the diff has no private address. Say in the pull request that the library test needs PR 91's fix to pass, and that GitHub doesn't run UI tests. The app itself doesn't change, so the owner has nothing to test on a phone.
 
 ```bash
 git add Aria.xcodeproj UITests

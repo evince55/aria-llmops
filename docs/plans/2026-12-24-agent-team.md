@@ -1672,7 +1672,7 @@ class Aria:
 xcrun simctl create "Aria Team" "iPhone 17"
 ```
 
-- [ ] **Step 8: Run it for real**, after Task 3 is merged. This clones Aria, adds PR 91's fix, and runs everything once. It takes about five minutes.
+- [x] **Step 8: Run it for real**, after Task 3 is merged. This clones Aria, adds PR 91's fix, and runs everything once. It takes about five minutes.
 
 ```bash
 python3 - <<'PY'

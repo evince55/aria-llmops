@@ -632,7 +632,7 @@ git commit -m "feat(team): run one agent with no shell and only its own folders"
 - Consumes: `Paused`, `sh`
 - Produces: `Jira(settings)` with `ready() -> [key]`, `read(key) -> {title, text, status, comments: [(id, text)]}`, `move(key, column)`, `comment(key, text) -> id`, `draft(title, text) -> key`, and `.secret`
 
-- [ ] **Step 1: Write the test** in `tests/test_team_tickets.py`
+- [x] **Step 1: Write the test** in `tests/test_team_tickets.py`
 
 ```python
 """How the team talks to Jira."""
@@ -666,12 +666,12 @@ def test_jira_moves_by_column_name_and_only_when_needed(monkeypatch):
     assert calls[-1] == ("POST", "/issue/ARIA-1/transitions", {"transition": {"id": "3"}})
 ```
 
-- [ ] **Step 2: Run it and see it fail**
+- [x] **Step 2: Run it and see it fail**
 
 Run: `.venv/bin/python -m pytest tests/test_team_tickets.py -q`
 Expected: an error, `cannot import name 'tickets'`
 
-- [ ] **Step 3: Write `team/tickets.py`**
+- [x] **Step 3: Write `team/tickets.py`**
 
 ```python
 """The only file that knows about Jira. To use another ticket system, rewrite these five functions."""
@@ -741,7 +741,7 @@ class Jira:
             "summary": title.replace("\n", " ")[:200], "description": text}})["key"]
 ```
 
-- [ ] **Step 4: Run the test.** Expected: 1 passed
+- [x] **Step 4: Run the test.** Expected: 1 passed
 
 - [ ] **Step 5: Write `~/aria-team/settings.toml`.** Tokens with scopes use a different address than the site itself. Find the site's ID with `curl -s https://<site>.atlassian.net/_edge/tenant_info`, which isn't in Atlassian's API documentation. If it gives nothing, open `https://admin.atlassian.com` and copy the ID from the address of the Jira site.
 
@@ -778,7 +778,7 @@ PY
 
 Expected: ARIA-4's title and text, the comment's text (small formatting changes are fine), then `Needs You` and `Done`. Ask the owner whether the email about ARIA-1 arrived. A 401 means the email or token is wrong. A 403 or 404 means a scope or the site ID is wrong.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add team/tickets.py tests/test_team_tickets.py
@@ -796,7 +796,7 @@ This is a pull request in the **Aria** repo: worktree `.worktrees/ui-tests`, bra
 **Interfaces:**
 - Produces: the scheme `AriaUITests`; `AriaApp.launch()`, `AriaApp.open(_:in:)` and `screenshot(_:)`; the fake server's address `http://127.0.0.1:8765`
 
-- [ ] **Step 1: Save this script outside the repo** as `add_ui_target.py`, and run it from the worktree's top folder with `python3 <path>/add_ui_target.py`. It is used once, so it isn't committed.
+- [x] **Step 1: Save this script outside the repo** as `add_ui_target.py`, and run it from the worktree's top folder with `python3 <path>/add_ui_target.py`. It is used once, so it isn't committed.
 
 ```python
 """Adds the AriaUITests target and scheme to Aria.xcodeproj. Run once, from the repo root."""
@@ -924,12 +924,12 @@ scheme = scheme.replace("A1B2C3D4E5F60718293A4B5C", TARGET).replace("AriaTests",
 (SCHEMES / "AriaUITests.xcscheme").write_text(scheme)
 ```
 
-- [ ] **Step 2: Check the project file**
+- [x] **Step 2: Check the project file**
 
 Run: `plutil -lint Aria.xcodeproj/project.pbxproj && xcodebuild -list -project Aria.xcodeproj`
 Expected: `OK`, and `AriaUITests` in both the targets and the schemes
 
-- [ ] **Step 3: Write `UITests/AriaApp.swift`**
+- [x] **Step 3: Write `UITests/AriaApp.swift`**
 
 ```swift
 import XCTest
@@ -968,7 +968,7 @@ extension XCTestCase {
 }
 ```
 
-- [ ] **Step 4: Write `UITests/SmokeTests.swift`**
+- [x] **Step 4: Write `UITests/SmokeTests.swift`**
 
 ```swift
 import XCTest
@@ -1042,7 +1042,7 @@ git commit -m "test: add a UI test target with its own scheme"
 
 The table has no price for Opus 5, 5.5 and 5.6, Sonnet 5.6, Haiku 5.5, or Fable 5.1 and 5.2, so those runs count as $0. Its price for Sonnet 5 is too high: $2 and $10 is now the standard price. Prices are from platform.claude.com/docs/en/about-claude/pricing on 2026-12-24.
 
-- [ ] **Step 1: Change the tests.** In `test_imputed_cost_fable_and_sonnet5_known`, Sonnet 5 now costs `12.0`. Then add the new test:
+- [x] **Step 1: Change the tests.** In `test_imputed_cost_fable_and_sonnet5_known`, Sonnet 5 now costs `12.0`. Then add the new test:
 
 ```diff
 @@ -15,9 +15,9 @@ def test_imputed_cost_counts_cache_tokens():
@@ -1074,12 +1074,12 @@ The table has no price for Opus 5, 5.5 and 5.6, Sonnet 5.6, Haiku 5.5, or Fable 
 +    assert pricing.imputed_usd("claude-fable-5-1", **million) == 60.0
 ```
 
-- [ ] **Step 2: Run them and see two fail**
+- [x] **Step 2: Run them and see two fail**
 
 Run: `.venv/bin/python -m pytest tests/test_pricing.py -q`
 Expected: 2 failed
 
-- [ ] **Step 3: Change the table**
+- [x] **Step 3: Change the table**
 
 ```diff
 @@ -11,11 +11,21 @@ a number here is the only change needed.
@@ -1107,12 +1107,12 @@ Expected: 2 failed
      # opencode / local (mirror of llmops.MODEL_RATES; local self-hosted = free)
 ```
 
-- [ ] **Step 4: Run all the tests**
+- [x] **Step 4: Run all the tests**
 
 Run: `.venv/bin/python -m pytest tests -q`
 Expected: all pass
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add telemetry/pricing.py tests/test_pricing.py
@@ -1139,7 +1139,7 @@ python3 telemetry.py reprice --write
 - Consumes: `sh`, `clean_env`, `Stop`, `Paused`; Aria's `AriaUITests` scheme
 - Produces: `fake_server.start(song, port=8765)`, `fake_server.make_song(path, note, seconds)`; `Aria(folder, settings, config, source="")` with `clone`, `reset`, `tree`, `commit`, `update`, `diff`, `save_owner_changes`, `save_deployed_server`, `set_test_address`, `delete`, `outside(allowed, protected)`, `redact`, `leaks`, `owner_checkout`, `suites(names) -> {name: errors}`, `ui_tests(update, shots) -> (passed, report)`, `pull(number)`, `publish(commit, branch, title, body, number) -> number`, `github_errors(number, commit) -> ""` or the failing log
 
-- [ ] **Step 1: Write the test** in `tests/test_team_fake_server.py`
+- [x] **Step 1: Write the test** in `tests/test_team_fake_server.py`
 
 ```python
 """The stand-in for Aria's server gives the answers the app expects."""
@@ -1177,12 +1177,12 @@ def test_the_fake_server_answers_like_arias(tmp_path):
         server.server_close()
 ```
 
-- [ ] **Step 2: Run it and see it fail**
+- [x] **Step 2: Run it and see it fail**
 
 Run: `.venv/bin/python -m pytest tests/test_team_fake_server.py -q`
 Expected: an error, `cannot import name 'fake_server'`
 
-- [ ] **Step 3: Write `team/fake_server.py`**, then run the test again. Expected: 1 passed
+- [x] **Step 3: Write `team/fake_server.py`**, then run the test again. Expected: 1 passed
 
 ```python
 """A small stand-in for Aria's server, so UI tests never touch the real one.
@@ -1288,7 +1288,7 @@ def start(song: Path, port: int = PORT) -> ThreadingHTTPServer:
     return server
 ```
 
-- [ ] **Step 4: Write `team/team.toml`**
+- [x] **Step 4: Write `team/team.toml`**
 
 ```toml
 # Steps the project manager can pick, in order. The project manager always runs first.
@@ -1313,7 +1313,7 @@ protected = [
 ]
 ```
 
-- [ ] **Step 5: Write `team/sandbox.sb`**
+- [x] **Step 5: Write `team/sandbox.sb`**
 
 ```text
 (version 1)
@@ -1326,7 +1326,7 @@ protected = [
 (deny file-read* (subpath (param "SSH")) (literal (param "SETTINGS")))
 ```
 
-- [ ] **Step 6: Write `team/aria.py`**
+- [x] **Step 6: Write `team/aria.py`**
 
 ```python
 """Everything the team knows about Aria: its repo, folders, tests, simulator and pull requests."""
@@ -1363,7 +1363,7 @@ class Aria:
         self.settings, self.config = settings, config
         self.source = source or f"https://github.com/{GITHUB}.git"
         private = [settings["test_address"], settings["jira_email"], *settings.get("private", [])]
-        self.private = re.compile("|".join([re.escape(p) for p in private if p] + SECRETS))
+        self.private = re.compile("|".join([f"(?i:{re.escape(p)})" for p in private if p] + SECRETS))
 
     # --- the clone -------------------------------------------------------------------------------
 
@@ -1666,7 +1666,7 @@ class Aria:
         raise Stop(f"GitHub's checks didn't finish in {self.config['github_minutes']} minutes.")
 ```
 
-- [ ] **Step 7: Make the team's simulator**
+- [x] **Step 7: Make the team's simulator**
 
 ```bash
 xcrun simctl create "Aria Team" "iPhone 17"
@@ -1693,7 +1693,7 @@ PY
 
 Expected: `passed`, `(True, 'UI tests: passed\n')` and `[]`. Look at the two screenshots in `~/aria-team/try/screenshots`: both must show a song playing. Then delete `~/aria-team/try`.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add team tests/test_team_fake_server.py
@@ -1712,7 +1712,7 @@ git commit -m "feat(team): test Aria in the simulator with sample songs and a fa
 
 How it restarts: `once` saves the result of each finished step and the commit it left. After a crash the same code runs again from the top. Finished steps return their saved result, and the unfinished one starts again from the last good commit.
 
-- [ ] **Step 1: Write the tests** in `tests/test_team_runner.py`. They use a real git repo with a fake Claude, Jira and GitHub.
+- [x] **Step 1: Write the tests** in `tests/test_team_runner.py`. They use a real git repo with a fake Claude, Jira and GitHub.
 
 ```python
 """The agent team's runner, with a real git repo and a fake Claude, Jira and GitHub."""
@@ -1735,7 +1735,8 @@ from telemetry import schema
 
 CONFIG = tomllib.loads((Path(run.__file__).parent / "team.toml").read_text())
 ADDRESS = "100.70.1.2"
-SETTINGS = {"test_address": ADDRESS, "jira_email": "owner@example.com", "simulator": "none"}
+SETTINGS = {"test_address": ADDRESS, "jira_email": "owner@example.com",
+            "private": ["claude@example.com"], "simulator": "none"}
 
 
 def git(repo, *args):
@@ -1975,9 +1976,10 @@ def test_private_text_in_the_code_is_never_pushed(world, secret):
 
 
 def test_private_text_in_a_report_is_removed(world):
-    world.script["backend"] = [write("backend/app.py", summary=f"Tried {ADDRESS}")]
+    world.script["backend"] = [write("backend/app.py", summary=f"Tried {ADDRESS} and Claude@Example.com")]
     world.go()
-    assert ADDRESS not in world.said() and "[removed]" in world.said()
+    assert ADDRESS not in world.said() and "Claude@" not in world.said()
+    assert world.said().count("[removed]") >= 2
 
 
 def test_after_a_crash_only_the_unfinished_step_runs_again(world):
@@ -2160,12 +2162,12 @@ def test_a_ticket_moved_out_of_ready_isnt_started(world):
     assert world.calls == []
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `.venv/bin/python -m pytest tests/test_team_runner.py -q`
 Expected: an error, `cannot import name 'run'`
 
-- [ ] **Step 3: Write `team/run.py`**
+- [x] **Step 3: Write `team/run.py`**
 
 ```python
 """The runner: takes one Jira ticket from Ready to a tested pull request.
@@ -2649,9 +2651,9 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 ```
 
-- [ ] **Step 4: Run the tests.** Expected: 36 passed, in about a minute
+- [x] **Step 4: Run the tests.** Expected: 36 passed, in about a minute
 
-- [ ] **Step 5: Check that the tests can fail.** Make each change below, run the test, see it fail, and undo the change.
+- [x] **Step 5: Check that the tests can fail.** Make each change below, run the test, see it fail, and undo the change.
 
 | Change in `team/run.py` | Test that must fail |
 |---|---|
@@ -2664,7 +2666,7 @@ if __name__ == "__main__":
 
 Also remove `"--ignored",` from `outside` in `team/aria.py`: `outside_its_folders` must fail.
 
-- [ ] **Step 6: Run the whole suite, then commit**
+- [x] **Step 6: Run the whole suite, then commit**
 
 ```bash
 .venv/bin/python -m pytest tests -q
@@ -2684,7 +2686,7 @@ git commit -m "feat(team): take a Jira ticket to a tested pull request"
 **Interfaces:**
 - Consumes: `run.Team`, `run.Job`, `run.ready_to_run`, `run.bullets`, `run.HOME`
 
-- [ ] **Step 1: Write `team/planted.py`**
+- [x] **Step 1: Write `team/planted.py`**
 
 ```python
 """Can QA and the reviewer catch a bug? Run them on good code, then on the same code with a bug.

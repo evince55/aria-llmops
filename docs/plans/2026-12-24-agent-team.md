@@ -743,7 +743,7 @@ class Jira:
 
 - [x] **Step 4: Run the test.** Expected: 1 passed
 
-- [ ] **Step 5: Write `~/aria-team/settings.toml`.** Tokens with scopes use a different address than the site itself. Find the site's ID with `curl -s https://<site>.atlassian.net/_edge/tenant_info`, which isn't in Atlassian's API documentation. If it gives nothing, open `https://admin.atlassian.com` and copy the ID from the address of the Jira site.
+- [x] **Step 5: Write `~/aria-team/settings.toml`.** Tokens with scopes use a different address than the site itself. Find the site's ID with `curl -s https://<site>.atlassian.net/_edge/tenant_info`, which isn't in Atlassian's API documentation. If it gives nothing, open `https://admin.atlassian.com` and copy the ID from the address of the Jira site.
 
 ```toml
 jira_api = "https://api.atlassian.com/ex/jira/<site ID>"
@@ -757,7 +757,7 @@ deployed_server = ""   # the Aria commit that is live now. Update it after each 
 
 Ask the owner which commit is live, and fill in `deployed_server`. While it is empty, the reviewer can't compare a change with the live server.
 
-- [ ] **Step 6: Try it on a finished sample ticket.** ARIA-1 is a sample, so this disturbs nothing.
+- [x] **Step 6: Try it on a finished sample ticket.** ARIA-1 is a sample, so this disturbs nothing.
 
 ```bash
 python3 - <<'PY'
@@ -2838,7 +2838,7 @@ Before pushing, search the whole branch for the private address, the Jira site's
 
 ### Task 8: The first ticket, ARIA-4 (import fix, PR 91)
 
-- [ ] **Step 1: Add this line to ARIA-4's description:** `Pull request: https://github.com/evince55/Aria/pull/91`. Add the same line with `/pull/92` to ARIA-5.
+- [x] **Step 1: Add this line to ARIA-4's description:** `Pull request: https://github.com/evince55/Aria/pull/91`. Add the same line with `/pull/92` to ARIA-5.
 - [ ] **Step 2:** The owner moves ARIA-4 to Ready.
 - [ ] **Step 3: Run it**
 

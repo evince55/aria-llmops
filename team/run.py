@@ -173,20 +173,22 @@ class Job:
         """QA writes UI tests, the runner runs them, and QA judges the result, until QA changes nothing."""
         passed, results, before = None, "The UI tests haven't run yet.", ""
         shots = self.folder / "screenshots"
-        for turn in range(self.config["tries"] + 1):
+        for turn in range(self.config["qa_tries"] + 1):
             form = self.ask("qa", f"{task}\n\n{results}")
             changed, before = self.app.tree() != before, self.app.tree()
             blocking = any(finding["blocks"] for finding in form["findings"])
             if turn and not changed and (passed or blocking):
                 return form
-            if turn < self.config["tries"]:
+            if turn < self.config["qa_tries"]:
                 was = passed
                 passed, report = self.app.ui_tests(form["update_test"], shots)
                 if was is False and passed and not changed:
                     raise Stop(f"The UI tests failed, then passed with no change, so one is unreliable:\n{results}")
                 results = (f"Results of your UI tests:\n{report}\nScreenshots are in {shots}. Look at them. If a "
-                           "test is wrong, fix it. If the app is wrong, report it and change nothing.")
-        raise Stop(f"QA couldn't get reliable UI tests in {self.config['tries']} tries.\n{results}")
+                           "test is wrong, fix it. If the app is wrong, report it and change nothing.\n"
+                           f"Your last report is qa.md in {self.folder}. Build on it: don't check again what it says "
+                           "you already checked, and list in `details` what you have checked so far.")
+        raise Stop(f"QA couldn't get reliable UI tests in {self.config['qa_tries']} tries.\n{results}")
 
     def review(self, number: int, last: dict) -> dict:
         """One round of tests, QA and review on the newest code. Returns every agent's form."""

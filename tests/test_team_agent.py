@@ -35,6 +35,7 @@ def test_a_good_answer(monkeypatch, tmp_path):
     got, seen = answer(monkeypatch, tmp_path, result())
     assert (got.form, got.cost, got.error) == ({"status": "done"}, 0.42, "")
     assert seen["stdin"] == "Build it." and seen["cwd"] == tmp_path / "repo"
+    assert seen["env"]["FORCE_PROMPT_CACHING_5M"] == "1"      # the one-hour cache costs more to write
 
 
 def test_agents_get_no_shell_and_only_their_folders(monkeypatch, tmp_path):

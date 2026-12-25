@@ -33,7 +33,7 @@ The code in this plan was written and run in a throwaway copy on 2026-12-24.
 - Agents never get a shell, web access, or the owner's settings and memory.
 - The team never pushes to `main`, force-pushes, merges, deploys, or uploads to TestFlight.
 - Models: `claude-opus-5-6` for the architect and reviewer, `claude-sonnet-5-6` for the rest. A model without a price in `telemetry/pricing.py` is refused.
-- Limits: $15 per ticket, 2 fix rounds, 3 tries per developer step, 3 drafts per ticket.
+- Limits: $15 per ticket, 2 fix rounds, 3 tries per developer step, 5 for QA, 3 drafts per ticket.
 - Merge only when the owner says so.
 - Use a Python that has pytest: `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pytest`, then `.venv/bin/python -m pytest`. Set `LLMOPS_LEDGER` to a temporary file when testing by hand.
 
@@ -129,6 +129,7 @@ def test_a_good_answer(monkeypatch, tmp_path):
     got, seen = answer(monkeypatch, tmp_path, result())
     assert (got.form, got.cost, got.error) == ({"status": "done"}, 0.42, "")
     assert seen["stdin"] == "Build it." and seen["cwd"] == tmp_path / "repo"
+    assert seen["env"]["FORCE_PROMPT_CACHING_5M"] == "1"      # the one-hour cache costs more to write
 
 
 def test_agents_get_no_shell_and_only_their_folders(monkeypatch, tmp_path):
@@ -313,7 +314,8 @@ def ask(agent: Agent, task: str, schema: dict, repo: Path, folder: Path, protect
     args = command(agent, schema, repo, folder, protected, budget, session)
     # Without the second setting, Claude is told the owner's git name. It is always told the email
     # address of the Claude account, so the runner checks that no agent repeats it.
-    env = clean_env(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1")
+    env = clean_env(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1",
+                    FORCE_PROMPT_CACHING_5M="1")        # an hour costs more, and no run needs it
     try:
         # The task goes in through stdin, because --add-dir and the tool lists take every word after them.
         done = sh(args, cwd=repo, minutes=minutes, check=False, stdin=task, env=env)
@@ -495,6 +497,8 @@ How to judge:
 - If your test is wrong, fix it. If the app is wrong, add a finding with `blocks` set to true, say how
   to repeat it, and leave the failing test as it is.
 - Never make a test easier so that it passes.
+- If something was already wrong before this change and the ticket doesn't mention it, still report it,
+  with `blocks` set to false. Then test around it. Only the diff can tell you what is new.
 - `phone_test`: short steps for the owner to try on a real phone. Put first what a simulator can't show:
   the lock screen, Bluetooth, real searches, sound.
 ```
@@ -524,7 +528,7 @@ Look for these, in this order:
 
 - For each problem, give the file, what goes wrong, and an example that causes it.
 - `blocks` is true for 1 to 5 when it can really happen, and for 6 when nothing else covers it.
-  Style and taste never block.
+  Style and taste never block, and neither does a problem that was there before this change.
 - If you find nothing, say so. Don't invent problems.
 - `deploy`: `none` if `backend/app.py` and `backend/library_index.py` didn't change. Otherwise say whether
   the server must go live before or after the merge.
@@ -1299,6 +1303,7 @@ checks = ["qa", "reviewer"]
 ticket_usd = 15.0
 fix_rounds = 2
 tries = 3
+qa_tries = 5          # QA learns how a screen works by running a test, so it needs a few more
 drafts = 3
 
 agent_minutes = 30
@@ -2133,7 +2138,14 @@ def test_qa_can_fix_its_own_test_but_not_forever(world):
                     "qa": [write("UITests/A.swift", f"{n}") for n in range(9)]}
     world.ui = [(False, "red")] * 9
     world.go()
-    assert world.names().count("qa") == 4 and "couldn't get reliable UI tests" in world.said()
+    assert world.names().count("qa") == CONFIG["qa_tries"] + 1 and "couldn't get reliable UI tests" in world.said()
+
+
+def test_qa_gets_its_own_last_report_after_the_first_turn(world):
+    world.script["backend"] = [write("backend/app.py")]
+    world.go()
+    first, second = [task for name, task, _ in world.calls if name == "qa"]
+    assert "Your last report" not in first and "Your last report is qa.md" in second
 
 
 def test_a_ui_test_that_passes_by_luck_stops_the_ticket(world):
@@ -2345,20 +2357,22 @@ class Job:
         """QA writes UI tests, the runner runs them, and QA judges the result, until QA changes nothing."""
         passed, results, before = None, "The UI tests haven't run yet.", ""
         shots = self.folder / "screenshots"
-        for turn in range(self.config["tries"] + 1):
+        for turn in range(self.config["qa_tries"] + 1):
             form = self.ask("qa", f"{task}\n\n{results}")
             changed, before = self.app.tree() != before, self.app.tree()
             blocking = any(finding["blocks"] for finding in form["findings"])
             if turn and not changed and (passed or blocking):
                 return form
-            if turn < self.config["tries"]:
+            if turn < self.config["qa_tries"]:
                 was = passed
                 passed, report = self.app.ui_tests(form["update_test"], shots)
                 if was is False and passed and not changed:
                     raise Stop(f"The UI tests failed, then passed with no change, so one is unreliable:\n{results}")
                 results = (f"Results of your UI tests:\n{report}\nScreenshots are in {shots}. Look at them. If a "
-                           "test is wrong, fix it. If the app is wrong, report it and change nothing.")
-        raise Stop(f"QA couldn't get reliable UI tests in {self.config['tries']} tries.\n{results}")
+                           "test is wrong, fix it. If the app is wrong, report it and change nothing.\n"
+                           f"Your last report is qa.md in {self.folder}. Build on it: don't check again what it says "
+                           "you already checked, and list in `details` what you have checked so far.")
+        raise Stop(f"QA couldn't get reliable UI tests in {self.config['qa_tries']} tries.\n{results}")
 
     def review(self, number: int, last: dict) -> dict:
         """One round of tests, QA and review on the newest code. Returns every agent's form."""
@@ -2651,7 +2665,7 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 ```
 
-- [x] **Step 4: Run the tests.** Expected: 36 passed, in about a minute
+- [x] **Step 4: Run the tests.** Expected: 37 passed, in about a minute
 
 - [x] **Step 5: Check that the tests can fail.** Make each change below, run the test, see it fail, and undo the change.
 
@@ -2819,6 +2833,8 @@ Run: `python3 -m team.planted good`
 Expected: `good: approved, as it should be`
 
 Read the reports in `~/aria-team/planted/planted-good/` and look at the screenshots. Note the real cost and time.
+
+**First run, 2026-12-25:** stopped by the runner, because QA ran out of tries. QA alone cost $2.56 by Claude Code's count. Since then QA gets its own last report and five tries, agents use the cheaper cache, and a problem that was there before the change doesn't block. QA also found a real bug: in the Library, the empty part of the current song's row doesn't respond to a tap.
 
 - [ ] **Step 3: Run the three bugs**
 

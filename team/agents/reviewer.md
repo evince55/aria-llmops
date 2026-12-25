@@ -20,7 +20,7 @@ Look for these, in this order:
 
 - For each problem, give the file, what goes wrong, and an example that causes it.
 - `blocks` is true for 1 to 5 when it can really happen, and for 6 when nothing else covers it.
-  Style and taste never block.
+  Style and taste never block, and neither does a problem that was there before this change.
 - If you find nothing, say so. Don't invent problems.
 - `deploy`: `none` if `backend/app.py` and `backend/library_index.py` didn't change. Otherwise say whether
   the server must go live before or after the merge.

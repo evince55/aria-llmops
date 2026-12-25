@@ -31,5 +31,7 @@ How to judge:
 - If your test is wrong, fix it. If the app is wrong, add a finding with `blocks` set to true, say how
   to repeat it, and leave the failing test as it is.
 - Never make a test easier so that it passes.
+- If something was already wrong before this change and the ticket doesn't mention it, still report it,
+  with `blocks` set to false. Then test around it. Only the diff can tell you what is new.
 - `phone_test`: short steps for the owner to try on a real phone. Put first what a simulator can't show:
   the lock screen, Bluetooth, real searches, sound.

@@ -85,7 +85,8 @@ def ask(agent: Agent, task: str, schema: dict, repo: Path, folder: Path, protect
     args = command(agent, schema, repo, folder, protected, budget, session)
     # Without the second setting, Claude is told the owner's git name. It is always told the email
     # address of the Claude account, so the runner checks that no agent repeats it.
-    env = clean_env(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1")
+    env = clean_env(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1",
+                    FORCE_PROMPT_CACHING_5M="1")        # an hour costs more, and no run needs it
     try:
         # The task goes in through stdin, because --add-dir and the tool lists take every word after them.
         done = sh(args, cwd=repo, minutes=minutes, check=False, stdin=task, env=env)

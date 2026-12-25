@@ -6,6 +6,7 @@ checks = ["qa", "reviewer"]
 ticket_usd = 15.0
 fix_rounds = 2
 tries = 3
+qa_tries = 5          # QA learns how a screen works by running a test, so it needs a few more
 drafts = 3
 
 agent_minutes = 30

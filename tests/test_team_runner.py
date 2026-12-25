@@ -416,7 +416,14 @@ def test_qa_can_fix_its_own_test_but_not_forever(world):
                     "qa": [write("UITests/A.swift", f"{n}") for n in range(9)]}
     world.ui = [(False, "red")] * 9
     world.go()
-    assert world.names().count("qa") == 4 and "couldn't get reliable UI tests" in world.said()
+    assert world.names().count("qa") == CONFIG["qa_tries"] + 1 and "couldn't get reliable UI tests" in world.said()
+
+
+def test_qa_gets_its_own_last_report_after_the_first_turn(world):
+    world.script["backend"] = [write("backend/app.py")]
+    world.go()
+    first, second = [task for name, task, _ in world.calls if name == "qa"]
+    assert "Your last report" not in first and "Your last report is qa.md" in second
 
 
 def test_a_ui_test_that_passes_by_luck_stops_the_ticket(world):

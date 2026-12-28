@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -13,6 +14,22 @@ class Stop(Exception):
 
 class Paused(Exception):
     """Something outside the ticket failed. The next run repeats the unfinished step."""
+
+
+def time_asleep() -> float:
+    """Grows by the seconds the computer sleeps: only the first of these clocks runs then."""
+    return time.time() - time.monotonic()
+
+
+def awake(tests, passed):
+    """Run tests, again if they failed while the Mac slept. Closing the lid breaks tests that are fine."""
+    while True:
+        before = time_asleep()
+        result = tests()
+        minutes = (time_asleep() - before) / 60
+        if passed(result) or minutes < 1:
+            return result
+        print(f"The Mac slept for {minutes:.0f} minutes during the tests, so they run again.", flush=True)
 
 
 def clean_env(**extra: str) -> dict:

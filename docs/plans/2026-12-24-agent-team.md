@@ -187,6 +187,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -196,6 +197,22 @@ class Stop(Exception):
 
 class Paused(Exception):
     """Something outside the ticket failed. The next run repeats the unfinished step."""
+
+
+def time_asleep() -> float:
+    """Grows by the seconds the computer sleeps: only the first of these clocks runs then."""
+    return time.time() - time.monotonic()
+
+
+def awake(tests, passed):
+    """Run tests, again if they failed while the Mac slept. Closing the lid breaks tests that are fine."""
+    while True:
+        before = time_asleep()
+        result = tests()
+        minutes = (time_asleep() - before) / 60
+        if passed(result) or minutes < 1:
+            return result
+        print(f"The Mac slept for {minutes:.0f} minutes during the tests, so they run again.", flush=True)
 
 
 def clean_env(**extra: str) -> dict:
@@ -2155,6 +2172,17 @@ def test_a_ui_test_that_passes_by_luck_stops_the_ticket(world):
     assert "passed with no change" in world.said()
 
 
+def test_tests_that_failed_while_the_mac_slept_run_again(world, monkeypatch):
+    world.script["backend"] = [write("backend/app.py")]
+    world.suites = [{"app": "asleep"}]
+    world.ui = [(False, "asleep")]
+    # Each result that says "asleep" took 15 minutes of sleep.
+    monkeypatch.setattr("team.shell.time_asleep", lambda: -900 * str(world.suites + world.ui).count("asleep"))
+    world.go()
+    assert world.state()["stage"] == "ready"
+    assert "asleep" not in "".join(task for _, task, _ in world.calls)
+
+
 def test_it_refuses_to_push_to_main(world):
     app = world.team().make_app(world.home / "ARIA-1")
     with pytest.raises(Stop):
@@ -2204,7 +2232,7 @@ from pathlib import Path
 
 from team import agent as agents
 from team.aria import Aria
-from team.shell import Paused, Stop, sh
+from team.shell import Paused, Stop, awake, sh
 from telemetry import pricing, schema
 
 HOME = Path.home() / "aria-team"
@@ -2323,9 +2351,9 @@ class Job:
         tree = self.app.tree()
         passed = self.state["tested"].get(tree, [])
         todo = [name for name in names if name not in passed]
-        errors = self.app.suites(todo) if todo else {}
+        errors = awake(lambda: self.app.suites(todo), lambda errors: not errors) if todo else {}
         if errors:
-            again = self.app.suites(list(errors))
+            again = awake(lambda: self.app.suites(list(errors)), lambda again: not again)
             luck = [name for name in errors if name not in again]
             if luck:
                 raise Stop(f"The {luck[0]} tests failed, then passed with no change. One of them is "
@@ -2365,7 +2393,8 @@ class Job:
                 return form
             if turn < self.config["qa_tries"]:
                 was = passed
-                passed, report = self.app.ui_tests(form["update_test"], shots)
+                passed, report = awake(lambda: self.app.ui_tests(form["update_test"], shots),
+                                       lambda result: result[0])
                 if was is False and passed and not changed:
                     raise Stop(f"The UI tests failed, then passed with no change, so one is unreliable:\n{results}")
                 results = (f"Results of your UI tests:\n{report}\nScreenshots are in {shots}. Look at them. If a "
@@ -2624,7 +2653,8 @@ def report(home: Path) -> str:
 
 
 def ready_to_run(settings: dict) -> None:
-    """Fail early, before a ticket is touched."""
+    """Fail early, before a ticket is touched, and keep the Mac awake. (Closing the lid still wins.)"""
+    subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
     if not json.loads(sh(["claude", "auth", "status"], check=False).stdout or "{}").get("loggedIn"):
         raise Paused("Claude is signed out. Run: claude auth login")
     if sh(["gh", "auth", "status"], check=False).returncode:
@@ -2644,7 +2674,6 @@ def main(args: list) -> int:
     except OSError:
         print("The team is already running.")
         return 1
-    subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])       # no sleep while we work
     try:
         from team.tickets import Jira
         settings = tomllib.loads((HOME / "settings.toml").read_text())

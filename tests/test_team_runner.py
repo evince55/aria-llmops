@@ -433,6 +433,17 @@ def test_a_ui_test_that_passes_by_luck_stops_the_ticket(world):
     assert "passed with no change" in world.said()
 
 
+def test_tests_that_failed_while_the_mac_slept_run_again(world, monkeypatch):
+    world.script["backend"] = [write("backend/app.py")]
+    world.suites = [{"app": "asleep"}]
+    world.ui = [(False, "asleep")]
+    # Each result that says "asleep" took 15 minutes of sleep.
+    monkeypatch.setattr("team.shell.time_asleep", lambda: -900 * str(world.suites + world.ui).count("asleep"))
+    world.go()
+    assert world.state()["stage"] == "ready"
+    assert "asleep" not in "".join(task for _, task, _ in world.calls)
+
+
 def test_it_refuses_to_push_to_main(world):
     app = world.team().make_app(world.home / "ARIA-1")
     with pytest.raises(Stop):

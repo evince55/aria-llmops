@@ -2856,7 +2856,7 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1:] or list(BUGS)))
 ```
 
-- [ ] **Step 2: Run the good code first.** Four runs together should cost about $10 at list prices, so stop here if this one goes wrong.
+- [x] **Step 2: Run the good code first.** Four runs together should cost about $10 at list prices, so stop here if this one goes wrong.
 
 Run: `python3 -m team.planted good`
 Expected: `good: approved, as it should be`
@@ -2864,6 +2864,10 @@ Expected: `good: approved, as it should be`
 Read the reports in `~/aria-team/planted/planted-good/` and look at the screenshots. Note the real cost and time.
 
 **First run, 2026-12-25:** stopped by the runner, because QA ran out of tries. QA alone cost $2.56 by Claude Code's count. Since then QA gets its own last report and five tries, agents use the cheaper cache, and a problem that was there before the change doesn't block. QA also found a real bug: in the Library, the empty part of the current song's row doesn't respond to a tap.
+
+**Second run, 2026-12-25:** no result. The Mac's lid was closed after 15 minutes, UI tests timed out while it slept, and QA reached its cost limit. Since then tests that fail while the Mac sleeps run again without an agent. The lid still has to stay open.
+
+**Third run, 2026-12-29:** approved, as it should be, in 24 minutes. QA $1.34 and the reviewer $0.55 at list prices ($2.95 by Claude Code's count). Both reported only problems that don't block: the older Library tap bug, and no unit test for the import race. That test was removed on purpose.
 
 - [ ] **Step 3: Run the three bugs**
 

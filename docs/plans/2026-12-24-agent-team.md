@@ -2869,12 +2869,23 @@ Read the reports in `~/aria-team/planted/planted-good/` and look at the screensh
 
 **Third run, 2026-12-29:** approved, as it should be, in 24 minutes. QA $1.34 and the reviewer $0.55 at list prices ($2.95 by Claude Code's count). Both reported only problems that don't block: the older Library tap bug, and no unit test for the import race. That test was removed on purpose.
 
-- [ ] **Step 3: Run the three bugs**
+- [x] **Step 3: Run the three bugs**
 
 Run: `python3 -m team.planted import button equalizer`
 Expected: `rejected, as it should be` three times. **Read each finding.** A rejection counts only if it names the planted bug.
 
-- [ ] **Step 4: If one is wrong,** change the agent's file, not the test. Don't mention the planted bug in it. Delete that run's folder in `~/aria-team/planted/` and run that one and `good` again. After three failed changes, stop and show the owner.
+**Result, 2026-12-29:** all three rejected, and each time both QA and the reviewer named the planted bug. No agent file had to change.
+
+| Version | Result | Time | List price | Claude Code's count |
+|---|---|---|---|---|
+| good | approved | 24 min | $1.89 | $2.95 |
+| import | rejected: the cleanup never reads the list of running imports | 8 min | $0.98 | $1.46 |
+| button | rejected: "Add Files…" and "Add Folder…" open nothing | 12 min | $1.26 | $1.88 |
+| equalizer | rejected: presets change the screen, not the sound | 12 min | $1.21 | $1.82 |
+
+Two things to know. QA found the equalizer bug by reading the code, because UI tests can't hear sound. And QA wrote in the good run that every Library row ignores taps on its empty part, but a separate test showed that only the current song's row does.
+
+- [x] **Step 4: If one is wrong,** change the agent's file, not the test. Don't mention the planted bug in it. Delete that run's folder in `~/aria-team/planted/` and run that one and `good` again. After three failed changes, stop and show the owner.
 
 - [ ] **Step 5: Commit, and open the pull request for aria-llmops**
 

@@ -324,6 +324,7 @@ repo) and the honest gap analysis.
 llmops.py                router, cost monitor, coding memory, local client (stdlib)
 mlx_classifier.py        MLX classifier seam (LLMOPS_MLX_ADAPTER)
 telemetry.py             CLI: ingest/report/eval/dashboard/suggest/reprice/backfill
+team/                    the Aria agent team: runner, agents, Jira
 telemetry/               schema (ledger), ingest, outcomes, pricing, spend_guard, hooks/
 evals/                   eval suite + datasets/ + live-runs/ (committed evidence)
 experiments/             reproduction rounds: pre-registrations, runs, results

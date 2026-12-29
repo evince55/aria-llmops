@@ -1,0 +1,21 @@
+# Steps the project manager can pick, in order. The project manager always runs first.
+steps = ["architect", "backend", "frontend"]
+# Always run after the steps, in order. "qa" also runs the UI tests.
+checks = ["qa", "reviewer"]
+
+ticket_usd = 15.0
+fix_rounds = 2
+tries = 3
+qa_tries = 5          # QA learns how a screen works by running a test, so it needs a few more
+drafts = 3
+
+agent_minutes = 30
+test_minutes = 30
+github_minutes = 60
+
+# No agent can change these, even inside its own folders.
+protected = [
+  "backend/Dockerfile", "backend/compose.yaml", "backend/.dockerignore", "backend/.gitignore",
+  "backend/*.service", "backend/*.timer", "backend/*.sh", "backend/tests/*.sh",
+  "backend/requirements*.txt", "**/*.plist", "**/*.pbxproj", "**/*.xcscheme",
+]

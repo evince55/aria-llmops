@@ -2887,7 +2887,7 @@ Two things to know. QA found the equalizer bug by reading the code, because UI t
 
 - [x] **Step 4: If one is wrong,** change the agent's file, not the test. Don't mention the planted bug in it. Delete that run's folder in `~/aria-team/planted/` and run that one and `good` again. After three failed changes, stop and show the owner.
 
-- [ ] **Step 5: Commit, and open the pull request for aria-llmops**
+- [x] **Step 5: Commit, and open the pull request for aria-llmops**
 
 ```bash
 git add team README.md

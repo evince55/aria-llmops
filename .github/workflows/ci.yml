@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # ubuntu-latest is now 26.04, which has no Python 3.9
+        os: [ubuntu-24.04, windows-latest, macos-latest]
         python: ["3.9", "3.13"]
         exclude:
           # macos-latest (arm64) has no 3.9 build; the 3.9 floor is proven on the other OSes
